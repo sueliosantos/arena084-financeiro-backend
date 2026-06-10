@@ -44,7 +44,7 @@ class LancamentoService {
       prismaClient.lancamento.findMany({
         where,
         include: { categoria: true },
-        orderBy: { data: 'desc' }
+        orderBy: [{ data: 'desc' }, { id: 'desc' }]
       }),
       prismaClient.recorrente.findMany({
         where: recorrenteWhere,
@@ -69,7 +69,15 @@ class LancamentoService {
       .filter((item) => !materializados.has(item.recorrenteId));
     const reais = lancamentos.map(decimalFields);
 
-    return [...simulados, ...reais].sort((a: any, b: any) => new Date(b.data).getTime() - new Date(a.data).getTime());
+    return [...simulados, ...reais].sort((a: any, b: any) => {
+      const porData = new Date(b.data).getTime() - new Date(a.data).getTime();
+      if (porData !== 0) return porData;
+      const idA = Number(a.id);
+      const idB = Number(b.id);
+      if (Number.isFinite(idA) && Number.isFinite(idB)) return idB - idA;
+      if (Number.isFinite(idA) !== Number.isFinite(idB)) return Number.isFinite(idB) ? 1 : -1;
+      return 0;
+    });
   }
 
   async criar(data: any) {
