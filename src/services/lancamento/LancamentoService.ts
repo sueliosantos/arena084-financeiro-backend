@@ -183,9 +183,9 @@ class LancamentoService {
         }
       },
       create: {
-        tipo: recorrente.tipo,
+        tipo: payload.tipo || recorrente.tipo,
         valor: payload.valor !== undefined ? Number(payload.valor) : recorrente.valor,
-        descricao: recorrente.descricao,
+        descricao: payload.descricao !== undefined ? String(payload.descricao).trim() : recorrente.descricao,
         observacao: payload.observacao ? String(payload.observacao).trim() : null,
         data: dataReferencia,
         status: payload.status || 'PENDENTE',
@@ -195,6 +195,8 @@ class LancamentoService {
         origem: 'RECORRENTE'
       },
       update: {
+        tipo: payload.tipo,
+        descricao: payload.descricao !== undefined ? String(payload.descricao).trim() : undefined,
         status: payload.status,
         valor: payload.valor !== undefined ? Number(payload.valor) : undefined,
         data: payload.data !== undefined ? dataReferencia : undefined,
