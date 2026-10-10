@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { CategoriaController } from './controllers/categoria/CategoriaController';
 import { LancamentoController } from './controllers/lancamento/LancamentoController';
 import { ListaCompraController } from './controllers/listaCompra/ListaCompraController';
@@ -29,6 +29,7 @@ router.delete('/lista-compras/:id', isAuthenticated, new ListaCompraController()
 
 router.get('/lancamentos', isAuthenticated, new LancamentoController().listar);
 router.post('/lancamentos', isAuthenticated, new LancamentoController().criar);
+router.post('/lancamentos/voz', isAuthenticated, express.raw({ type: 'audio/*', limit: '10mb' }), new LancamentoController().interpretarVoz);
 router.post('/lancamentos/recorrente-mensal', isAuthenticated, new LancamentoController().materializarRecorrente);
 router.put('/lancamentos/:id', isAuthenticated, new LancamentoController().atualizar);
 router.delete('/lancamentos/:id', isAuthenticated, new LancamentoController().remover);

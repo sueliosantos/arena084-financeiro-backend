@@ -2,7 +2,8 @@ import prismaClient from '../../prisma';
 
 class CategoriaService {
   async listar() {
-    return prismaClient.categoria.findMany({ orderBy: { nome: 'asc' } });
+    const categorias = await prismaClient.categoria.findMany();
+    return categorias.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
   }
 
   async criar({ nome, tipo }: { nome: string; tipo: any }) {

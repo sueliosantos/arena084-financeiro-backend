@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { LancamentoService } from '../../services/lancamento/LancamentoService';
+import { LancamentoVozService } from '../../services/lancamento/LancamentoVozService';
 
 class LancamentoController {
   async listar(req: Request, res: Response) {
@@ -40,6 +41,15 @@ class LancamentoController {
       return res.status(201).json(await service.materializarRecorrente(req.body));
     } catch (error: any) {
       return res.status(400).json({ error: error?.message || 'Erro ao atualizar recorrente do mês' });
+    }
+  }
+
+  async interpretarVoz(req: Request, res: Response) {
+    try {
+      const service = new LancamentoVozService();
+      return res.json(await service.interpretar(req.body, String(req.headers['content-type'] || '')));
+    } catch (error: any) {
+      return res.status(400).json({ error: error?.message || 'Erro ao interpretar o áudio' });
     }
   }
 
