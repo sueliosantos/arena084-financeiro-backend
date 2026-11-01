@@ -103,3 +103,19 @@ model Usuario {
 
   @@map("usuarios")
 }
+
+model VendaAtivo {
+  id           Int      @id @default(autoincrement())
+  data         DateTime @db.Date
+  ativo        String
+  quantidade   Decimal  @db.Decimal(14, 4)
+  valorCompra  Decimal  @db.Decimal(14, 4)
+  valorVenda   Decimal  @db.Decimal(14, 4)
+  tipo         String
+  observacao   String?
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([data])
+  @@map("vendas_ativos")
+}

@@ -6,6 +6,7 @@ import { RecorrenteController } from './controllers/recorrente/RecorrenteControl
 import { ResumoController } from './controllers/resumo/ResumoController';
 import { AuthUserController } from './controllers/user/AuthUserController';
 import { UserController } from './controllers/user/UserController';
+import { VendaAtivoController } from './controllers/vendaAtivo/VendaAtivoController';
 import { isAuthenticated } from './middlewares/isAuthenticated';
 
 const router = Router();
@@ -38,6 +39,12 @@ router.get('/recorrentes', isAuthenticated, new RecorrenteController().listar);
 router.post('/recorrentes', isAuthenticated, new RecorrenteController().criar);
 router.put('/recorrentes/:id', isAuthenticated, new RecorrenteController().atualizar);
 router.delete('/recorrentes/:id', isAuthenticated, new RecorrenteController().remover);
+
+router.get('/vendas-ativos', isAuthenticated, new VendaAtivoController().listar);
+router.post('/vendas-ativos', isAuthenticated, new VendaAtivoController().criar);
+router.post('/vendas-ativos/importar', isAuthenticated, new VendaAtivoController().importar);
+router.put('/vendas-ativos/:id', isAuthenticated, new VendaAtivoController().atualizar);
+router.delete('/vendas-ativos/:id', isAuthenticated, new VendaAtivoController().remover);
 
 router.get('/resumo', isAuthenticated, new ResumoController().anual);
 
