@@ -1,5 +1,6 @@
 import express, { Router } from 'express';
 import { CategoriaController } from './controllers/categoria/CategoriaController';
+import { DataImportanteController } from './controllers/dataImportante/DataImportanteController';
 import { LancamentoController } from './controllers/lancamento/LancamentoController';
 import { ListaCompraController } from './controllers/listaCompra/ListaCompraController';
 import { RecorrenteController } from './controllers/recorrente/RecorrenteController';
@@ -27,6 +28,11 @@ router.post('/lista-compras', isAuthenticated, new ListaCompraController().criar
 router.put('/lista-compras/:id', isAuthenticated, new ListaCompraController().atualizar);
 router.delete('/lista-compras/realizado', isAuthenticated, new ListaCompraController().realizar);
 router.delete('/lista-compras/:id', isAuthenticated, new ListaCompraController().remover);
+
+router.get('/datas-importantes', isAuthenticated, new DataImportanteController().listar);
+router.post('/datas-importantes', isAuthenticated, new DataImportanteController().criar);
+router.put('/datas-importantes/:id', isAuthenticated, new DataImportanteController().atualizar);
+router.delete('/datas-importantes/:id', isAuthenticated, new DataImportanteController().remover);
 
 router.get('/lancamentos', isAuthenticated, new LancamentoController().listar);
 router.post('/lancamentos', isAuthenticated, new LancamentoController().criar);

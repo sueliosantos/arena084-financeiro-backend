@@ -119,3 +119,15 @@ model VendaAtivo {
   @@index([data])
   @@map("vendas_ativos")
 }
+
+model DataImportante {
+  id           Int      @id @default(autoincrement())
+  data         DateTime @db.Date
+  descricao    String
+  observacao   String?
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([data])
+  @@map("datas_importantes")
+}
