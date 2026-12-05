@@ -82,6 +82,38 @@ class LancamentoService {
     });
   }
 
+  /** Relatorio "desde o inicio": todos os meses do primeiro lancamento (ou recorrente) ate o mes informado. */
+  async listarDesdeInicio(ateMes: number | string, ateAno: number | string, filtros: ListarLancamentoFiltros = {}) {
+    const { month: fimMes, year: fimAno } = monthRange(ateMes, ateAno);
+    const [primeiro, primeiroRecorrente] = await Promise.all([
+      prismaClient.lancamento.findFirst({ orderBy: { data: 'asc' }, select: { data: true } }),
+      prismaClient.recorrente.findFirst({ where: { ativo: true }, orderBy: { dataInicio: 'asc' }, select: { dataInicio: true } })
+    ]);
+    const datas = [primeiro?.data, primeiroRecorrente?.dataInicio].filter(Boolean) as Date[];
+    if (!datas.length) return [];
+    const inicio = new Date(Math.min(...datas.map((d) => d.getTime())));
+
+    const meses: Array<{ mes: number; ano: number }> = [];
+    let mes = inicio.getUTCMonth() + 1;
+    let ano = inicio.getUTCFullYear();
+    while (ano < fimAno || (ano === fimAno && mes <= fimMes)) {
+      meses.push({ mes, ano });
+      if (++mes > 12) {
+        mes = 1;
+        ano++;
+      }
+      if (meses.length > 600) break; // trava de seguranca (50 anos)
+    }
+
+    // Poucos meses por vez para nao abrir conexoes demais no banco.
+    const resultado: any[] = [];
+    for (let i = 0; i < meses.length; i += 6) {
+      const lote = await Promise.all(meses.slice(i, i + 6).map((m) => this.listarPorMes(m.mes, m.ano, filtros)));
+      for (const itens of lote) resultado.push(...itens);
+    }
+    return resultado;
+  }
+
   async criar(data: any) {
     if (data.mensagem) return this.criarWhatsApp(data.mensagem);
 

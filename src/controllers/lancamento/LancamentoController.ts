@@ -6,12 +6,12 @@ class LancamentoController {
   async listar(req: Request, res: Response) {
     try {
       const service = new LancamentoService();
-      return res.json(
-        await service.listarPorMes(req.query.mes as string, req.query.ano as string, {
-          tipo: req.query.tipo as string,
-          status: req.query.status as string
-        })
-      );
+      const filtros = { tipo: req.query.tipo as string, status: req.query.status as string };
+      if (req.query.desde === 'inicio') {
+        // mes/ano aqui e o ultimo mes do periodo (o primeiro vem do banco).
+        return res.json(await service.listarDesdeInicio(req.query.mes as string, req.query.ano as string, filtros));
+      }
+      return res.json(await service.listarPorMes(req.query.mes as string, req.query.ano as string, filtros));
     } catch (error: any) {
       return res.status(400).json({ error: error?.message || 'Erro ao listar lançamentos' });
     }
