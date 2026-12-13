@@ -5,6 +5,7 @@ import { LancamentoController } from './controllers/lancamento/LancamentoControl
 import { ListaCompraController } from './controllers/listaCompra/ListaCompraController';
 import { RecorrenteController } from './controllers/recorrente/RecorrenteController';
 import { ResumoController } from './controllers/resumo/ResumoController';
+import { SubcategoriaController } from './controllers/subcategoria/SubcategoriaController';
 import { AuthUserController } from './controllers/user/AuthUserController';
 import { UserController } from './controllers/user/UserController';
 import { VendaAtivoController } from './controllers/vendaAtivo/VendaAtivoController';
@@ -22,6 +23,11 @@ router.get('/categorias', isAuthenticated, new CategoriaController().listar);
 router.post('/categorias', isAuthenticated, new CategoriaController().criar);
 router.put('/categorias/:id', isAuthenticated, new CategoriaController().atualizar);
 router.delete('/categorias/:id', isAuthenticated, new CategoriaController().remover);
+
+router.get('/subcategorias', isAuthenticated, new SubcategoriaController().listar);
+router.post('/subcategorias', isAuthenticated, new SubcategoriaController().criar);
+router.put('/subcategorias/:id', isAuthenticated, new SubcategoriaController().atualizar);
+router.delete('/subcategorias/:id', isAuthenticated, new SubcategoriaController().remover);
 
 router.get('/lista-compras', isAuthenticated, new ListaCompraController().listar);
 router.post('/lista-compras', isAuthenticated, new ListaCompraController().criar);

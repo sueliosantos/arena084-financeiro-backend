@@ -15,13 +15,17 @@ class ResumoService {
         const mes = index + 1;
         const { inicio, fim } = monthRange(mes, year);
         const [lancamentos, recorrentes] = await Promise.all([
-          prismaClient.lancamento.findMany({ where: { data: { gte: inicio, lt: fim } } }),
+          prismaClient.lancamento.findMany({
+            where: { data: { gte: inicio, lt: fim } },
+            include: { categoria: { select: { nome: true } }, subcategoria: { select: { nome: true } } }
+          }),
           prismaClient.recorrente.findMany({
             where: {
               ativo: true,
               dataInicio: { lt: fim },
               OR: [{ dataFim: null }, { dataFim: { gte: inicio } }]
-            }
+            },
+            include: { categoria: { select: { nome: true } } }
           })
         ]);
 
@@ -45,7 +49,9 @@ class ResumoService {
           valor: Number(item.valor),
           contabiliza: item.contabiliza !== false,
           observacao: item.observacao || null,
-          categoria: item.categoria?.nome || null
+          categoriaId: item.categoriaId ?? null,
+          categoria: item.categoria?.nome || null,
+          subcategoria: item.subcategoria?.nome || null
         }));
 
         return { mes, receitas, despesas, pendente, cadastrado, saldo: receitas - despesas, itens };

@@ -3,6 +3,9 @@ import { monthRange } from '../../utils/date';
 import { decimalFields, normalizeDate } from '../../utils/normalizers';
 import { recorrenteValidoNoMes, simularRecorrente } from '../../utils/recorrencia';
 import { parseWhatsAppMessage } from '../../utils/whatsappParser';
+import { resolverSubcategoriaId } from '../subcategoria/SubcategoriaService';
+
+const INCLUDE_LANCAMENTO = { categoria: true, subcategoria: true } as const;
 
 type ListarLancamentoFiltros = {
   tipo?: string;
@@ -43,7 +46,7 @@ class LancamentoService {
     const [lancamentos, recorrentes, recorrentesMaterializados] = await Promise.all([
       prismaClient.lancamento.findMany({
         where,
-        include: { categoria: true },
+        include: INCLUDE_LANCAMENTO,
         orderBy: [{ data: 'desc' }, { criadoEm: 'desc' }, { id: 'desc' }]
       }),
       prismaClient.recorrente.findMany({
@@ -118,6 +121,7 @@ class LancamentoService {
     if (data.mensagem) return this.criarWhatsApp(data.mensagem);
 
     const categoriaId = await validarCategoriaId(data.categoriaId);
+    const subcategoriaId = await resolverSubcategoriaId(data.subcategoria);
 
     const lancamento = await prismaClient.lancamento.create({
       data: {
@@ -129,9 +133,10 @@ class LancamentoService {
         status: data.status || 'PENDENTE',
         contabiliza: data.contabiliza ?? true,
         categoriaId,
+        subcategoriaId,
         origem: data.origem || 'MANUAL'
       },
-      include: { categoria: true }
+      include: INCLUDE_LANCAMENTO
     });
 
     return decimalFields(lancamento);
@@ -157,7 +162,7 @@ class LancamentoService {
         categoriaId: categoria.id,
         origem: 'WHATSAPP'
       },
-      include: { categoria: true }
+      include: INCLUDE_LANCAMENTO
     });
 
     return decimalFields(lancamento);
@@ -173,11 +178,13 @@ class LancamentoService {
     if (payload.valor !== undefined) data.valor = Number(payload.valor);
     if (payload.data !== undefined) data.data = normalizeDate(payload.data);
     if (payload.categoriaId !== undefined) data.categoriaId = await validarCategoriaId(payload.categoriaId);
+    // Subcategoria (opcional) vem pelo nome; so mexe se o campo vier.
+    if (payload.subcategoria !== undefined) data.subcategoriaId = await resolverSubcategoriaId(payload.subcategoria);
 
     const lancamento = await prismaClient.lancamento.update({
       where: { id },
       data,
-      include: { categoria: true }
+      include: INCLUDE_LANCAMENTO
     });
 
     return decimalFields(lancamento);
@@ -208,6 +215,7 @@ class LancamentoService {
     const simulado = simularRecorrente(recorrente, year, month);
     const dataReferencia = normalizeDate(payload.data || simulado.data);
     const categoriaId = payload.categoriaId !== undefined ? await validarCategoriaId(payload.categoriaId) : recorrente.categoriaId;
+    const subcategoriaId = payload.subcategoria !== undefined ? await resolverSubcategoriaId(payload.subcategoria) : undefined;
 
     const lancamento = await prismaClient.lancamento.upsert({
       where: {
@@ -225,6 +233,7 @@ class LancamentoService {
         status: payload.status || 'PENDENTE',
         contabiliza: payload.contabiliza ?? true,
         categoriaId,
+        subcategoriaId: subcategoriaId ?? null,
         recorrenteId,
         origem: 'RECORRENTE'
       },
@@ -235,10 +244,11 @@ class LancamentoService {
         valor: payload.valor !== undefined ? Number(payload.valor) : undefined,
         data: payload.data !== undefined ? dataReferencia : undefined,
         categoriaId: payload.categoriaId !== undefined ? categoriaId : undefined,
+        subcategoriaId,
         contabiliza: payload.contabiliza,
         observacao: payload.observacao !== undefined ? String(payload.observacao || '').trim() || null : undefined
       },
-      include: { categoria: true }
+      include: INCLUDE_LANCAMENTO
     });
 
     return decimalFields(lancamento);
