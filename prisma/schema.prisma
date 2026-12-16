@@ -133,6 +133,17 @@ model VendaAtivo {
   @@map("vendas_ativos")
 }
 
+/// Dividendos recebidos por ativo (total de todos os anos), para a "conta real" das vendas.
+model DividendoAtivo {
+  id           Int      @id @default(autoincrement())
+  ativo        String   @unique
+  valor        Decimal  @db.Decimal(14, 2)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@map("dividendos_ativos")
+}
+
 model DataImportante {
   id           Int      @id @default(autoincrement())
   data         DateTime @db.Date

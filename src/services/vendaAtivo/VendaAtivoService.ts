@@ -46,6 +46,26 @@ class VendaAtivoService {
     return { importadas: resultado.count };
   }
 
+  async listarDividendos() {
+    return prismaClient.dividendoAtivo.findMany({ orderBy: { ativo: 'asc' } });
+  }
+
+  /** Grava o total de dividendos do ativo; vazio/zero apaga. */
+  async salvarDividendo(ativo: string, valor: number | string | null | undefined) {
+    const ativoLimpo = String(ativo ?? '').trim().toUpperCase();
+    if (!ativoLimpo) throw new Error('Ativo obrigatorio');
+    if (valor === '' || valor === null || valor === undefined || Number(valor) === 0) {
+      await prismaClient.dividendoAtivo.deleteMany({ where: { ativo: ativoLimpo } });
+      return { ativo: ativoLimpo, valor: 0 };
+    }
+    const numero = this.normalizarNumero(valor, 'Dividendos');
+    return prismaClient.dividendoAtivo.upsert({
+      where: { ativo: ativoLimpo },
+      create: { ativo: ativoLimpo, valor: numero },
+      update: { valor: numero }
+    });
+  }
+
   private validar({ data, ativo, quantidade, valorCompra, valorVenda, tipo, observacao }: VendaAtivoData) {
     const dataVenda = new Date(`${String(data ?? '').slice(0, 10)}T00:00:00.000Z`);
     if (Number.isNaN(dataVenda.getTime())) throw new Error('Data invalida');

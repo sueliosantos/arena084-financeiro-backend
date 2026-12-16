@@ -35,6 +35,22 @@ class VendaAtivoController {
     }
   }
 
+  async listarDividendos(_req: Request, res: Response) {
+    try {
+      return res.json(await new VendaAtivoService().listarDividendos());
+    } catch (error: any) {
+      return res.status(400).json({ error: error?.message || 'Erro ao listar dividendos' });
+    }
+  }
+
+  async salvarDividendo(req: Request, res: Response) {
+    try {
+      return res.json(await new VendaAtivoService().salvarDividendo(String(req.params.ativo), req.body?.valor));
+    } catch (error: any) {
+      return res.status(400).json({ error: error?.message || 'Erro ao salvar dividendos' });
+    }
+  }
+
   async importar(req: Request, res: Response) {
     try {
       return res.status(201).json(await new VendaAtivoService().importar(req.body?.vendas));

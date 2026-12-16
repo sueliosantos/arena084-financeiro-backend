@@ -53,6 +53,8 @@ router.put('/recorrentes/:id', isAuthenticated, new RecorrenteController().atual
 router.delete('/recorrentes/:id', isAuthenticated, new RecorrenteController().remover);
 
 router.get('/vendas-ativos', isAuthenticated, new VendaAtivoController().listar);
+router.get('/vendas-ativos/dividendos', isAuthenticated, new VendaAtivoController().listarDividendos);
+router.put('/vendas-ativos/dividendos/:ativo', isAuthenticated, new VendaAtivoController().salvarDividendo);
 router.post('/vendas-ativos', isAuthenticated, new VendaAtivoController().criar);
 router.post('/vendas-ativos/importar', isAuthenticated, new VendaAtivoController().importar);
 router.put('/vendas-ativos/:id', isAuthenticated, new VendaAtivoController().atualizar);
